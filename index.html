@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>TTM Flow Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%231F3864%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2221%22%20font-family%3D%22Arial%22%20font-size%3D%2213%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3ETTM%3C%2Ftext%3E%3C%2Fsvg%3E">
+<script>window.TTM_CONFIG = {"backendUrl":"https://script.google.com/macros/s/AKfycbxeC3miRZ23fmYo5fHrZCrPQg2KmP3bsYeD28kRKmIkU2NcgpaUYUVNctCoZHRJOOps/exec","clientId":"644071372879-6n9c6h7a9rh8a4htuvvqgvn80ga2tt78.apps.googleusercontent.com"};</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta charset="utf-8">
+<style>
+  :root { --navy:#1F3864; --blue:#2F5496; --line:#D9DEE7; --bg:#F5F7FA; --ink:#1B2430; --muted:#5B6575; --ok:#2E7D32; --warn:#B26A00; --bad:#B3261E; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; color:var(--ink); background:var(--bg); font-size:14px; }
+  header { background:var(--navy); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  header .who { margin-left:auto; font-size:13px; opacity:.9; }
+  header .entlogo { height:30px; background:#fff; border-radius:6px; padding:3px 8px; }
+  header button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); }
+  nav { display:flex; gap:4px; padding:8px 12px 0; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto; }
+  nav button { border:none; background:none; padding:10px 12px; border-bottom:3px solid transparent; color:var(--muted); font-weight:600; white-space:nowrap; }
+  nav button.on { color:var(--navy); border-bottom-color:var(--navy); }
+  main { padding:16px; max-width:1200px; margin:0 auto; }
+  button { font:inherit; cursor:pointer; border-radius:6px; padding:7px 12px; border:1px solid var(--line); background:#fff; }
+  button.primary { background:var(--navy); color:#fff; border-color:var(--navy); }
+  button.danger { color:var(--bad); border-color:#E8B4B0; }
+  button.small { padding:3px 8px; font-size:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  label { display:block; font-size:12px; color:var(--muted); margin-bottom:3px; }
+  input, select, textarea { font:inherit; width:100%; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  textarea { min-height:70px; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; color:var(--muted); font-weight:600; background:#FAFBFD; }
+  tr.click:hover { background:#F0F4FA; cursor:pointer; }
+  .num { text-align:right; font-variant-numeric: tabular-nums; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#EEF2F8; color:var(--navy); white-space:nowrap; }
+  .chip.s5,.chip.s6,.chip.s7 { background:#E6F4EA; color:var(--ok); }
+  .chip.s9 { background:#FDECEA; color:var(--bad); }
+  .chip.s3,.chip.s4 { background:#FFF4E0; color:var(--warn); }
+  .muted { color:var(--muted); }
+  .kpis { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px,1fr)); gap:10px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .kpi .v { font-size:22px; font-weight:600; margin-top:4px; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  .bar { height:6px; background:#E6EAF1; border-radius:3px; margin-top:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--navy); }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,25,40,.45); display:flex; align-items:flex-start; justify-content:center; padding:30px 10px; overflow:auto; z-index:10; }
+  .modal { background:#fff; border-radius:12px; width:100%; max-width:760px; padding:18px; }
+  .modal h2 { margin:0 0 10px; font-size:17px; }
+  .kv { display:grid; grid-template-columns: 180px 1fr; gap:4px 12px; font-size:13px; }
+  .kv div:nth-child(odd) { color:var(--muted); }
+  .msgs { max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:8px; background:#FAFBFD; }
+  .msg { margin-bottom:8px; }
+  .msg .meta { font-size:11px; color:var(--muted); }
+  .msg .orig { font-size:11px; color:var(--muted); font-style:italic; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:8px; z-index:20; max-width:90%; }
+  .toast.err { background:var(--bad); }
+  .qfield { display:grid; grid-template-columns: 170px 1fr auto; gap:6px; align-items:center; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .qfield .val { font-family: Consolas, Menlo, monospace; font-size:13px; word-break:break-word; }
+  .empty { padding:30px; text-align:center; color:var(--muted); }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; }
+  @media (max-width:640px){ .kv { grid-template-columns: 1fr; } .qfield { grid-template-columns: 1fr auto; } .qfield label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="appTitle">TTM Flow Desk</h1>
+  <div class="who" id="who"></div>
+  <img id="entLogo" class="entlogo" alt="" style="display:none">
+  <button id="langBtn" class="small" style="display:none"></button>
+  <button id="outBtn" class="small" style="display:none"></button>
+</header>
+<nav id="tabs"></nav>
+<main id="main"><div class="empty" id="loading">Loading… 正在加载…</div></main>
+<div id="modalRoot"></div>
+
+<script>
+let S = null;          // server state
+// Partner logos shown in the top bar for that partner's own users only.
+const ENTITY_LOGOS = {
+  CJ: 'data:image/png;base64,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'
+};
+let LANG = 'en';
+let TAB = 'orders';
+let FILTER = { status: '', q: '' };
+
+/* ---------------------------------------------------------------- i18n -- */
+const T = {
+  en: {
+    orders:'Transactions', neworder:'New transaction', products:'Products', queue:'Proforma queue', finance:'Finance', help:'Help',
+    all:'All', search:'Search ref, description, ID', id:'ID', flow:'Flow', ref:'Booking ref / PNR', desc:'Description',
+    travel:'Travel', amount:'Amount', status:'Status', sell:'Sell', cost:'Cost', qty:'Qty', unitPrice:'Unit price', unitCost:'Unit cost',
+    currency:'Currency', bookingDate:'Booking date', travelStart:'Travel start', travelEnd:'Travel end', attachment:'Attachment link (Drive / email)',
+    product:'Product from catalogue', orFlow:'or choose flow', none:'— none —', submit:'Submit', cancel:'Cancel', close:'Close', save:'Save',
+    reason:'Reason', supplierRef:'Supplier confirmation no.', proformaNo:'Proforma invoice no.', invoiceNo:'Invoice no. (INV-)',
+    vendorInvoiceNo:'Vendor invoice no.', paidDate:'Date paid', paidAmount:'Amount (SGD)', messages:'Messages', writeMsg:'Write a message (Chinese or English)',
+    send:'Send', amend:'Amend', refund:'Record refund', payAhead:'Pay supplier before buyer', translated:'Original',
+    seller:'Seller', buyer:'TTM buyer', endCustomer:'End customer', type:'Type', name:'Product name', validFrom:'Valid from', validTo:'Valid to',
+    stock:'Stock', exclusiveTo:'Exclusive to (entity IDs)', approve:'Approve', setPrice:'Selling price to buyer', loaded:'Mark loaded on TTM',
+    ttmRef:'TTM product reference', inactive:'Make inactive', updateStock:'Update stock', addProduct:'Submit a product',
+    copy:'Copy', copied:'Copied', markIssued:'Mark Proforma issued', queueIntro:'Key each line into TTM > Proforma Invoices, in this order. Then record the Proforma and INV numbers here.',
+    revenue:'Revenue counted', target:'Target', achieved:'Achieved', related:'Related-party share', pipeline:'Pipeline not invoiced',
+    exceptions:'Exceptions', toCollect:'To collect from buyers', toPay:'To pay suppliers', rule:'Rule', detail:'Detail', owner:'Owner', since:'Since',
+    nothing:'Nothing here yet.', done:'Saved.', confirmQ:'Confirm this step?', denied:'This Google account is not registered. Please ask the TTM team.',
+    refundAmt:'Refund amount (SGD)', vendor:'Vendor', yes:'Yes', noData:'No data',
+    to_SELLER_CONFIRMED:'Confirm as seller', to_CONFIRMED:'Confirm order (non-cancellable)', to_PROFORMA_ISSUED:'Record Proforma issued',
+    to_BUYER_PAID:'Record buyer payment', to_SUPPLIER_PAID:'Record supplier payment', to_CLOSED:'Close', to_CANCELLED:'Cancel transaction',
+    onBehalf:'Confirming on the seller\'s behalf? Say how the seller confirmed (WeChat, email).'
+  },
+  zh: {
+    orders:'交易', neworder:'新建交易', products:'产品', queue:'形式发票队列', finance:'财务', help:'帮助',
+    all:'全部', search:'搜索订单号、说明、编号', id:'编号', flow:'业务流', ref:'订单号 / PNR', desc:'说明',
+    travel:'出行', amount:'金额', status:'状态', sell:'售价', cost:'成本', qty:'数量', unitPrice:'单价', unitCost:'成本单价',
+    currency:'币种', bookingDate:'下单日期', travelStart:'出发日期', travelEnd:'结束日期', attachment:'附件链接（网盘/邮件）',
+    product:'从产品目录选择', orFlow:'或选择业务流', none:'— 无 —', submit:'提交', cancel:'取消', close:'关闭', save:'保存',
+    reason:'原因', supplierRef:'供应商确认号', proformaNo:'形式发票号', invoiceNo:'发票号（INV-）',
+    vendorInvoiceNo:'供应商发票号', paidDate:'付款日期', paidAmount:'金额（新币）', messages:'留言', writeMsg:'输入留言（中文或英文均可）',
+    send:'发送', amend:'修改', refund:'记录退款', payAhead:'先付供应商', translated:'原文',
+    seller:'供应商', buyer:'TTM 买方', endCustomer:'最终客户', type:'类别', name:'产品名称', validFrom:'有效期自', validTo:'有效期至',
+    stock:'库存', exclusiveTo:'独家开放给（实体编号）', approve:'批准', setPrice:'给买方的售价', loaded:'标记已上架 TTM',
+    ttmRef:'TTM 产品编号', inactive:'下架', updateStock:'更新库存', addProduct:'提交新产品',
+    copy:'复制', copied:'已复制', markIssued:'记录已开形式发票', queueIntro:'按此顺序录入 TTM 形式发票模块，然后在此记录形式发票号和发票号。',
+    revenue:'已计收入', target:'目标', achieved:'完成度', related:'关联方占比', pipeline:'未开票金额',
+    exceptions:'异常事项', toCollect:'待向买方收款', toPay:'待付供应商', rule:'规则', detail:'详情', owner:'负责', since:'起始',
+    nothing:'暂无内容。', done:'已保存。', confirmQ:'确认执行此步骤？', denied:'此 Google 账号尚未开通，请联系 TTM 团队。',
+    refundAmt:'退款金额（新币）', vendor:'供应商', yes:'是', noData:'无数据',
+    to_SELLER_CONFIRMED:'供应商确认', to_CONFIRMED:'确认订单（不可取消）', to_PROFORMA_ISSUED:'记录已开形式发票',
+    to_BUYER_PAID:'记录买方付款', to_SUPPLIER_PAID:'记录付供应商', to_CLOSED:'结案', to_CANCELLED:'取消交易',
+    onBehalf:'代供应商确认？请注明供应商如何确认（微信、邮件）。'
+  }
+};
+const ERR = {
+  ACCESS_DENIED:['This Google account is not registered for TTM Flow Desk. Please ask the TTM team to add it.','此 Google 账号尚未开通 TTM Flow Desk，请联系 TTM 团队添加。'],
+  NO_GOOGLE_IDENTITY:['Please sign in with your Google account and reload.','请先登录 Google 账号，然后刷新页面。'],
+  NOT_CONFIGURED:['The app is not fully set up yet. Please contact the TTM team.','系统尚未设置完成，请联系 TTM 团队。'],
+  AUTH_FAILED:['Sign-in check failed. Please reload the page.','身份验证失败，请刷新页面。'],
+  AUTH_EXPIRED:['Sign-in check expired. Please reload the page.','身份验证已过期，请刷新页面。'],
+  AUTH_REPLAY:['Please try again.','请重试。'],
+  BACKEND_UNAVAILABLE:['The service is busy. Please try again shortly.','系统繁忙，请稍后再试。'],
+  NOT_ALLOWED:['You do not have permission for this step.','您没有执行此步骤的权限。'],
+  REASON_REQUIRED:['Please give a reason.','请填写原因。'],
+  QTY_REQUIRED:['Please enter a quantity above zero.','请填写大于零的数量。'],
+  BOOKING_REF_REQUIRED:['Please enter the booking reference or PNR.','请填写订单号或 PNR。'],
+  FLOW_NOT_FOUND:['No flow matches this buyer and seller. Choose a flow or ask TTM Operations.','找不到对应的业务流，请选择业务流或联系 TTM 运营。'],
+  PRODUCT_NOT_AVAILABLE:['This product is not yet approved.','该产品尚未批准。'],
+  COST_REQUIRED:['Seller cost is needed first.','需要先填写供应商成本。'],
+  PROFORMA_NO_REQUIRED:['Enter both the Proforma number and the INV number.','请填写形式发票号和发票号。'],
+  PROFORMA_NO_IN_USE:['That Proforma number is already used on another transaction.','该形式发票号已用于其他交易。'],
+  LOCKED_AFTER_PROFORMA:['Cannot amend after the Proforma is issued. Cancel and re-issue in TTM.','形式发票已开具，不能修改。请在 TTM 取消后重开。'],
+  PRICE_REQUIRED:['Enter the selling price.','请填写售价。'],
+  TTM_REF_REQUIRED:['Enter the TTM product reference.','请填写 TTM 产品编号。'],
+  NAME_REQUIRED:['Enter a product name.','请填写产品名称。'],
+  SELLER_REQUIRED:['Choose the seller.','请选择供应商。'],
+  EMPTY:['Message is empty.','留言为空。'],
+  SESSION_EXPIRED:['Your sign-in has ended. Please sign in again.','登录已过期，请重新登录。']
+};
+function t(k){ return (T[LANG] && T[LANG][k]) || T.en[k] || k; }
+function errText(e){ const m = String(e && e.message || e); const code = Object.keys(ERR).find(c => m.indexOf(c) >= 0); return code ? ERR[code][LANG==='zh'?1:0] : m; }
+
+/* ------------------------------------------------------------- helpers -- */
+function h(tag, attrs, kids){
+  const el = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k,v]) => {
+    if (v === null || v === undefined || v === false) return;
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'text') el.textContent = v; else el.setAttribute(k, v === true ? '' : v);
+  });
+  (Array.isArray(kids) ? kids : [kids]).forEach(c => { if (c === null || c === undefined || c === false) return; el.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); });
+  return el;
+}
+/* ---------------------------------------------------------- transport -- */
+// Two ways in. Served by Apps Script: google.script.run through the sign-in gateway.
+// Served from GitHub Pages: window.TTM_CONFIG is set, people sign in with Google on the
+// page, and calls go straight to the backend with a short-lived session key.
+const CFG = window.TTM_CONFIG || null;
+const SESS_KEY = 'ttm_flow_desk_session';
+function session(){ try { const s = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null'); return s && s.exp > Date.now() ? s : null; } catch (e) { return null; } }
+function setSession(s){ try { if (s) sessionStorage.setItem(SESS_KEY, JSON.stringify(s)); else sessionStorage.removeItem(SESS_KEY); } catch (e) {} }
+async function post(body){
+  let r, j;
+  try { r = await fetch(CFG.backendUrl, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body), redirect:'follow' }); }
+  catch (e) { throw new Error('BACKEND_UNAVAILABLE'); }
+  try { j = await r.json(); } catch (e) { throw new Error('BACKEND_UNAVAILABLE'); }
+  if (!j.ok) {
+    const err = new Error(j.error || 'BACKEND_ERROR'); err.email = j.email;
+    if (j.error === 'SESSION_EXPIRED') { setSession(null); setTimeout(() => showSignIn(ERR.SESSION_EXPIRED), 0); }
+    throw err;
+  }
+  return j.data;
+}
+function call(fn, ...args){
+  if (CFG) {
+    const s = session();
+    if (fn === 'whoami') return Promise.resolve(s ? s.email : '');
+    if (fn === 'api') return s ? post({ session: s.key, fn: args[0], args: args[1] || [] }) : Promise.reject(new Error('SESSION_EXPIRED'));
+    return Promise.reject(new Error('UNKNOWN_FN'));
+  }
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+function waitForGsi(){
+  return new Promise((res, rej) => { let n = 0; const iv = setInterval(() => {
+    if (window.google && google.accounts && google.accounts.id) { clearInterval(iv); res(); }
+    else if (++n > 150) { clearInterval(iv); rej(new Error('GSI')); } }, 100); });
+}
+function showSignIn(note){
+  S = null;
+  document.getElementById('tabs').innerHTML = '';
+  document.getElementById('who').textContent = '';
+  ['entLogo','langBtn','outBtn'].forEach(id => document.getElementById(id).style.display = 'none');
+  const main = document.getElementById('main'); main.innerHTML = '';
+  const box = h('div', {class:'empty'}, [
+    h('div', {style:'font-size:17px;font-weight:600;color:var(--ink)', text:'Sign in to TTM Flow Desk'}),
+    h('div', {style:'font-size:15px;margin:2px 0 14px;color:var(--ink)', text:'登录 TTM Flow Desk'}),
+    note ? h('div', {style:'margin-bottom:12px;color:var(--warn)'}, [note[0], h('br'), note[1]]) : null,
+    h('div', {style:'margin-bottom:16px'}, ['Use the Google account set up on your work email.', h('br'), '请使用以工作邮箱设立的 Google 账号登录。']),
+    h('div', {id:'gsiBtn', style:'display:inline-block;min-height:44px'})
+  ]);
+  main.appendChild(box);
+  waitForGsi().then(() => {
+    google.accounts.id.initialize({ client_id: CFG.clientId, callback: onCredential, auto_select: false, ux_mode: 'popup', context: 'signin', itp_support: true });
+    google.accounts.id.renderButton(document.getElementById('gsiBtn'), { theme:'filled_blue', size:'large', text:'signin_with', shape:'rectangular', logo_alignment:'left', locale: /^zh/i.test(navigator.language || '') ? 'zh_CN' : 'en' });
+  }).catch(() => {
+    box.appendChild(h('div', {style:'margin-top:12px;color:var(--bad)'}, ['Google sign-in could not load. Check your connection or VPN, then reload.', h('br'), 'Google 登录无法加载，请检查网络或 VPN 后刷新页面。']));
+  });
+}
+async function onCredential(resp){
+  const main = document.getElementById('main'); main.innerHTML = '';
+  main.appendChild(h('div', {class:'empty', text:'Signing in… 正在登录…'}));
+  try {
+    const d = await post({ login: resp && resp.credential });
+    setSession({ key: d.session, email: d.email, exp: Date.now() + Math.max(60, (d.expiresIn || 0) - 60) * 1000 });
+    boot();
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    const code = Object.keys(ERR).find(c => msg.indexOf(c) >= 0) || 'AUTH_FAILED';
+    main.innerHTML = '';
+    main.appendChild(h('div', {class:'empty'}, [
+      e.email ? h('div', {style:'margin-bottom:10px', text:'Signed in as / 当前登录：' + e.email}) : null,
+      ERR[code][0], h('br'), ERR[code][1],
+      h('div', {style:'margin-top:16px'}, h('button', {text:'Use another account / 使用其他账号', onclick: () => { try { google.accounts.id.disableAutoSelect(); } catch (x) {} showSignIn(); }}))
+    ]));
+  }
+}
+function signOut(){
+  const s = session();
+  if (s) post({ logout: s.key }).catch(() => {});
+  setSession(null);
+  try { google.accounts.id.disableAutoSelect(); } catch (x) {}
+  showSignIn();
+}
+function api(fn, ...args){ return call('api', fn, args); }
+function toast(msg, err){ const d = h('div', {class:'toast' + (err?' err':''), text: msg}); document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 2500); }
+function money(v){ if (v === '' || v === null || v === undefined) return '—'; const n = Number(v); return isNaN(n) ? String(v) : n.toLocaleString('en-SG', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function todaySG(){ return new Date(Date.now() + 8*3600*1000).toISOString().slice(0,10); }
+function d10(v){ return v ? String(v).slice(0,10) : ''; }
+function ent(id){ const e = (S.entities||[]).find(x => x.id === id); return e ? (LANG==='zh' ? e.zh : e.en) : (id || ''); }
+function stName(s){ const x = S.statuses[s]; return x ? x[LANG] : s; }
+function chip(s){ const x = S.statuses[s] || {}; return h('span', {class:'chip s' + (x.step||0), text: stName(s)}); }
+function typeName(k){ const x = (S.productTypes||{})[k]; return x ? x[LANG] : k; }
+function role(){ return S.user.role; }
+function is(...roles){ return roles.indexOf(role()) >= 0; }
+async function run(fn, ...args){
+  try { const r = await api(fn.replace(/^api_/, ''), ...args); if (r && r.user) { S = r; } toast(t('done')); render(); return r; }
+  catch (e) { toast(errText(e), true); throw e; }
+}
+function field(labelKey, input){ return h('div', {}, [h('label', {text: t(labelKey)}), input]); }
+function inp(name, type, val){ return h('input', {name, type: type || 'text', value: val === undefined ? '' : val}); }
+function formData(root){ const o = {}; root.querySelectorAll('[name]').forEach(el => o[el.name] = el.value); return o; }
+
+/* ------------------------------------------------------------- modal -- */
+function modal(title, body, buttons){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = '';
+  const bg = h('div', {class:'modal-bg', onclick: e => { if (e.target === bg) closeModal(); }});
+  const m = h('div', {class:'modal'}, [h('h2', {text:title}), body, h('div', {class:'row', style:'margin-top:14px;justify-content:flex-end'}, buttons || [h('button', {text:t('close'), onclick: closeModal})])]);
+  bg.appendChild(m); root.appendChild(bg);
+  return m;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML = ''; }
+
+/* ---------------------------------------------------------------- boot -- */
+async function boot(){
+  if (CFG && !session()) { showSignIn(); return; }
+  try {
+    S = await api('bootstrap');
+    LANG = S.user.lang || 'en';
+    render();
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    if (CFG && msg.indexOf('SESSION_EXPIRED') >= 0) return;
+    const code = Object.keys(ERR).find(c => msg.indexOf(c) >= 0) || 'ACCESS_DENIED';
+    let who = '';
+    try { who = await call('whoami'); } catch (x) {}
+    const main = document.getElementById('main'); main.innerHTML = '';
+    main.appendChild(h('div', {class:'empty'}, [
+      who ? h('div', {style:'margin-bottom:10px', text: 'Signed in as / 当前登录：' + who}) : null,
+      ERR[code][0], h('br'), ERR[code][1]
+    ]));
+  }
+}
+
+function tabsFor(){
+  const tabs = ['orders'];
+  if (is('BUYER','POC','OPS','ADMIN')) tabs.push('neworder');
+  tabs.push('products');
+  if (is('OPS','ADMIN')) tabs.push('queue');
+  if (is('FINANCE','ADMIN','VIEWER','OPS')) tabs.push('finance');
+  tabs.push('help');
+  return tabs;
+}
+
+function render(){
+  document.getElementById('who').textContent = S.user.name + ' · ' + S.user.role + (S.user.entity ? ' · ' + ent(S.user.entity) : '');
+  const logo = ENTITY_LOGOS[S.user.entity];
+  const li = document.getElementById('entLogo');
+  if (logo) { li.src = logo; li.alt = ent(S.user.entity); li.style.display = ''; } else { li.style.display = 'none'; }
+  const lb = document.getElementById('langBtn');
+  lb.style.display = '';
+  lb.textContent = LANG === 'zh' ? 'English' : '中文';
+  lb.onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; render(); };
+  const ob = document.getElementById('outBtn');
+  ob.style.display = CFG ? '' : 'none';
+  ob.textContent = LANG === 'zh' ? '退出登录' : 'Sign out';
+  ob.onclick = signOut;
+  const tabs = tabsFor();
+  if (tabs.indexOf(TAB) < 0) TAB = tabs[0];
+  const nav = document.getElementById('tabs'); nav.innerHTML = '';
+  tabs.forEach(k => nav.appendChild(h('button', {class: k === TAB ? 'on' : '', text: t(k) + (k === 'queue' && S.queue.length ? ' (' + S.queue.length + ')' : '') + (k === 'finance' && S.exceptions.length ? ' (' + S.exceptions.length + ')' : ''), onclick: () => { TAB = k; render(); }})));
+  const main = document.getElementById('main'); main.innerHTML = '';
+  ({orders: viewOrders, neworder: viewNew, products: viewProducts, queue: viewQueue, finance: viewFinance, help: viewHelp})[TAB](main);
+}
+
+/* -------------------------------------------------------------- orders -- */
+function viewOrders(main){
+  const sel = h('select', {onchange: e => { FILTER.status = e.target.value; render(); }}, [h('option', {value:'', text:t('all')})].concat(Object.keys(S.statuses).map(k => h('option', {value:k, text:stName(k), selected: FILTER.status===k}))));
+  const q = h('input', {placeholder: t('search'), value: FILTER.q, oninput: e => { FILTER.q = e.target.value; drawTable(); }});
+  main.appendChild(h('div', {class:'card'}, h('div', {class:'row'}, [h('div', {style:'min-width:200px'}, sel), h('div', {style:'flex:1;min-width:200px'}, q)])));
+  const wrap = h('div', {class:'card', style:'padding:0;overflow-x:auto'});
+  main.appendChild(wrap);
+  function drawTable(){
+    wrap.innerHTML = '';
+    const ql = FILTER.q.toLowerCase();
+    const rows = S.txns.filter(x => (!FILTER.status || x.Status === FILTER.status) && (!ql || [x.TxnID, x.BookingRef, x.desc].join(' ').toLowerCase().indexOf(ql) >= 0));
+    if (!rows.length) { wrap.appendChild(h('div', {class:'empty', text:t('nothing')})); return; }
+    const showSell = !is('SELLER'), showCost = !is('BUYER');
+    const head = [t('id'), t('flow'), t('ref'), t('desc'), t('travel')].concat(showSell ? [t('sell')] : []).concat(showCost ? [t('cost')] : []).concat([t('status')]);
+    const tb = h('table', {}, [h('tr', {}, head.map((x,i) => h('th', {class: (i>=5 && i<head.length-1) ? 'num' : '', text:x})))]);
+    rows.forEach(x => {
+      const cur = x.Currency || '';
+      const cells = [x.TxnID, x.FlowID, x.BookingRef, x.desc, d10(x.TravelStart)];
+      const tr = h('tr', {class:'click', onclick: () => openTxn(x.TxnID)}, cells.map(c => h('td', {text:c})));
+      if (showSell) tr.appendChild(h('td', {class:'num', text: cur + ' ' + money(Number(x.UnitPrice||0) * Number(x.Qty||0))}));
+      if (showCost) tr.appendChild(h('td', {class:'num', text: (x.UnitCost === '' || x.UnitCost === undefined) ? '—' : cur + ' ' + money(Number(x.UnitCost) * Number(x.Qty||0))}));
+      tr.appendChild(h('td', {}, chip(x.Status)));
+      tb.appendChild(tr);
+    });
+    wrap.appendChild(tb);
+  }
+  drawTable();
+}
+
+function openTxn(id){
+  const x = S.txns.find(r => r.TxnID === id);
+  if (!x) return;
+  const kv = h('div', {class:'kv'});
+  const add = (k, v) => { if (v === undefined) return; kv.appendChild(h('div', {text:k})); kv.appendChild(h('div', {text: v === '' || v === null ? '—' : String(v)})); };
+  add(t('status'), stName(x.Status));
+  add(t('flow'), x.FlowID);
+  if (x.TTMBuyer !== undefined) add(t('buyer'), ent(x.TTMBuyer));
+  if (x.EndCustomer) add(t('endCustomer'), ent(x.EndCustomer));
+  add(t('seller'), ent(x.Seller));
+  add(t('type'), typeName(x.ProductType));
+  add(t('ref'), x.BookingRef);
+  add(t('bookingDate'), d10(x.BookingDate));
+  add(t('travel'), d10(x.TravelStart) + (x.TravelEnd ? ' → ' + d10(x.TravelEnd) : ''));
+  add(t('desc'), x.desc);
+  add(t('qty'), x.Qty);
+  if (x.UnitPrice !== undefined) add(t('unitPrice'), (x.Currency||'') + ' ' + money(x.UnitPrice));
+  if (x.UnitCost !== undefined) add(t('unitCost'), (x.Currency||'') + ' ' + money(x.UnitCost));
+  if (x.SellSGD !== undefined) add(t('sell') + ' SGD', money(x.SellSGD));
+  if (x.CostSGD !== undefined) add(t('cost') + ' SGD', money(x.CostSGD));
+  if (x.SupplierRef !== undefined) add(t('supplierRef'), x.SupplierRef);
+  if (x.ProformaNo !== undefined) add(t('proformaNo'), x.ProformaNo);
+  if (x.InvoiceNo !== undefined) add(t('invoiceNo'), x.InvoiceNo);
+  if (x.BuyerPaidDate !== undefined && x.BuyerPaidDate) add(t('to_BUYER_PAID'), d10(x.BuyerPaidDate) + ' · ' + money(x.BuyerPaidAmount));
+  if (x.SupplierPaidDate !== undefined && x.SupplierPaidDate) add(t('to_SUPPLIER_PAID'), d10(x.SupplierPaidDate) + ' · ' + money(x.SupplierPaidAmount));
+  if (x.Flag) add('⚠', x.Flag);
+  const att = x.AttachmentLink ? h('a', {href: x.AttachmentLink, target:'_blank', rel:'noopener', text: t('attachment')}) : null;
+
+  const msgs = h('div', {class:'msgs', text:'…'});
+  const box = h('textarea', {placeholder: t('writeMsg')});
+  const sendBtn = h('button', {class:'primary', text: t('send'), onclick: async () => {
+    try { const list = await api('postMessage', id, box.value); box.value = ''; drawMsgs(list); }
+    catch (e) { toast(errText(e), true); }
+  }});
+  function drawMsgs(list){
+    msgs.innerHTML = '';
+    if (!list.length) { msgs.textContent = t('nothing'); return; }
+    list.forEach(m => msgs.appendChild(h('div', {class:'msg'}, [
+      h('div', {class:'meta', text: m.from + ' · ' + String(m.at).replace('T',' ')}),
+      h('div', {text: m.text}),
+      m.text !== m.original ? h('div', {class:'orig', text: t('translated') + ': ' + m.original}) : null
+    ])));
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  api('getMessages', id).then(drawMsgs).catch(e => { msgs.textContent = errText(e); });
+
+  const actions = (x.actions || []).map(to => h('button', {class: to === 'CANCELLED' ? 'danger' : 'primary', text: t('to_' + to), onclick: () => actionForm(x, to)}));
+  if (x.canAmend) actions.push(h('button', {text: t('amend'), onclick: () => amendForm(x)}));
+  if (x.canRefund) actions.push(h('button', {text: t('refund'), onclick: () => refundForm(x)}));
+  if (x.canPayAhead) actions.push(h('button', {class:'danger', text: t('payAhead'), onclick: () => payAheadForm(x)}));
+
+  modal(x.TxnID, h('div', {}, [kv, att, h('div', {class:'row', style:'margin:12px 0'}, actions),
+    h('h3', {style:'font-size:14px;margin:12px 0 6px', text: t('messages')}), msgs, box, h('div', {class:'row', style:'justify-content:flex-end;margin-top:6px'}, sendBtn)]));
+}
+
+function actionForm(x, to){
+  const f = h('div', {class:'grid'});
+  if (to === 'SELLER_CONFIRMED') {
+    f.appendChild(field('supplierRef', inp('supplierRef')));
+    if (!is('BUYER')) f.appendChild(field('unitCost', inp('unitCost', 'number', x.UnitCost)));
+    if (!is('SELLER')) f.appendChild(h('div', {style:'grid-column:1/-1'}, [h('label', {text: t('onBehalf')}), h('textarea', {name:'reason'})]));
+  }
+  if (to === 'PROFORMA_ISSUED') { f.appendChild(field('proformaNo', inp('proformaNo'))); f.appendChild(field('invoiceNo', inp('invoiceNo'))); f.appendChild(field('vendorInvoiceNo', inp('vendorInvoiceNo', 'text', x.VendorInvoiceNo))); }
+  if (to === 'BUYER_PAID') { f.appendChild(field('paidDate', inp('paidDate', 'date'))); f.appendChild(field('paidAmount', inp('amount', 'number', x.SellSGD))); }
+  if (to === 'SUPPLIER_PAID') { f.appendChild(field('paidDate', inp('paidDate', 'date'))); f.appendChild(field('paidAmount', inp('amount', 'number', x.CostSGD))); }
+  if (to === 'CANCELLED') f.appendChild(h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'reason'})]));
+  if (!f.children.length) f.appendChild(h('div', {text: t('confirmQ')}));
+  modal(x.TxnID + ' · ' + t('to_' + to), f, [h('button', {text:t('cancel'), onclick: closeModal}), h('button', {class:'primary', text:t('submit'), onclick: async () => {
+    try { await run('api_transition', x.TxnID, to, formData(f)); closeModal(); } catch (e) {}
+  }})]);
+}
+
+function amendForm(x){
+  const f = h('div', {class:'grid'}, [
+    field('ref', inp('bookingRef', 'text', x.BookingRef)), field('qty', inp('qty', 'number', x.Qty)),
+    field('unitPrice', inp('unitPrice', 'number', x.UnitPrice)), field('unitCost', inp('unitCost', 'number', x.UnitCost)),
+    field('travelStart', inp('travelStart', 'date', d10(x.TravelStart))), field('travelEnd', inp('travelEnd', 'date', d10(x.TravelEnd))),
+    field('vendorInvoiceNo', inp('vendorInvoiceNo', 'text', x.VendorInvoiceNo)), field('attachment', inp('attachmentLink', 'url', x.AttachmentLink)),
+    h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'_reason'})])
+  ]);
+  modal(x.TxnID + ' · ' + t('amend'), f, [h('button', {text:t('cancel'), onclick: closeModal}), h('button', {class:'primary', text:t('save'), onclick: async () => {
+    const d = formData(f); const reason = d._reason; delete d._reason;
+    try { await run('api_amendTxn', x.TxnID, d, reason); closeModal(); } catch (e) {}
+  }})]);
+}
+
+function refundForm(x){
+  const f = h('div', {class:'grid'}, [field('refundAmt', inp('amount', 'number')), h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'reason'})])]);
+  modal(x.TxnID + ' · ' + t('refund'), f, [h('button', {text:t('cancel'), onclick: closeModal}), h('button', {class:'primary', text:t('save'), onclick: async () => {
+    const d = formData(f); try { await run('api_recordRefund', x.TxnID, d.amount, d.reason); closeModal(); } catch (e) {}
+  }})]);
+}
+
+function payAheadForm(x){
+  const f = h('div', {class:'grid'}, [field('paidDate', inp('paidDate', 'date')), field('paidAmount', inp('amount', 'number', x.CostSGD)), h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'reason'})])]);
+  modal(x.TxnID + ' · ' + t('payAhead'), f, [h('button', {text:t('cancel'), onclick: closeModal}), h('button', {class:'danger', text:t('save'), onclick: async () => {
+    try { await run('api_payAheadOfBuyer', x.TxnID, formData(f)); closeModal(); } catch (e) {}
+  }})]);
+}
+
+/* ---------------------------------------------------------- new order -- */
+function viewNew(main){
+  const avail = S.products.filter(p => p.Status === 'APPROVED' || p.Status === 'LOADED');
+  const prodSel = h('select', {name:'productId'}, [h('option', {value:'', text:t('none')})].concat(avail.map(p => h('option', {value:p.ProductID, text: p.name + ' · ' + ent(p.SellerID) + (p.UnitPrice !== undefined ? ' · ' + (p.Currency||'') + ' ' + money(p.UnitPrice) : '')}))));
+  const flowSel = h('select', {name:'flowId'}, [h('option', {value:'', text:t('none')})].concat(S.flows.map(fl => h('option', {value:fl.id, text: fl.id + ' · ' + ent(fl.buyer) + ' ← ' + ent(fl.seller) + ' · ' + typeName(fl.type)}))));
+  const internal = !is('BUYER');
+  const f = h('div', {class:'grid'}, [
+    field('product', prodSel), field('orFlow', flowSel),
+    field('ref', inp('bookingRef')), field('bookingDate', inp('bookingDate', 'date', todaySG())),
+    field('travelStart', inp('travelStart', 'date')), field('travelEnd', inp('travelEnd', 'date')),
+    field('qty', inp('qty', 'number', 1)), field('unitPrice', inp('unitPrice', 'number')),
+    internal ? field('unitCost', inp('unitCost', 'number')) : null,
+    field('currency', h('select', {name:'currency'}, ['SGD','CNY','USD'].map(c => h('option', {value:c, text:c})))),
+    field('attachment', inp('attachmentLink', 'url')),
+    h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('desc')}), h('textarea', {name:'description'})])
+  ]);
+  main.appendChild(h('div', {class:'card'}, [h('h2', {style:'font-size:16px;margin:0 0 10px', text:t('neworder')}), f,
+    h('div', {class:'note', text: LANG==='zh' ? '选择产品时，价格与供应商自动带入。请勿填写护照或身份证号码。' : 'When a product is chosen, price and seller come from the catalogue. Do not enter passport or ID numbers.'}),
+    h('div', {class:'row', style:'justify-content:flex-end;margin-top:10px'}, h('button', {class:'primary', text:t('submit'), onclick: async () => {
+      try { await run('api_createTxn', formData(f)); TAB = 'orders'; render(); } catch (e) {}
+    }}))]));
+}
+
+/* ----------------------------------------------------------- products -- */
+function viewProducts(main){
+  if (is('SELLER','POC','OPS','ADMIN')) {
+    const sellerField = is('SELLER') ? null : field('seller', h('select', {name:'sellerId'}, S.entities.map(e => h('option', {value:e.id, text: LANG==='zh'?e.zh:e.en}))));
+    const f = h('div', {class:'grid'}, [
+      sellerField,
+      field('type', h('select', {name:'productType'}, Object.keys(S.productTypes).map(k => h('option', {value:k, text:typeName(k)})))),
+      field('name', inp('name')), field('validFrom', inp('validFrom', 'date')), field('validTo', inp('validTo', 'date')),
+      field('stock', inp('stock', 'number')), field('unitCost', inp('unitCost', 'number')),
+      field('currency', h('select', {name:'currency'}, ['CNY','SGD','USD'].map(c => h('option', {value:c, text:c})))),
+      is('SELLER') ? null : field('exclusiveTo', inp('exclusiveTo', 'text', 'CJ')),
+      h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('desc')}), h('textarea', {name:'description'})])
+    ]);
+    main.appendChild(h('div', {class:'card'}, [h('h2', {style:'font-size:16px;margin:0 0 10px', text:t('addProduct')}), f,
+      h('div', {class:'row', style:'justify-content:flex-end;margin-top:10px'}, h('button', {class:'primary', text:t('submit'), onclick: async () => { try { await run('api_submitProduct', formData(f)); } catch (e) {} }}))]));
+  }
+  const wrap = h('div', {class:'card', style:'padding:0;overflow-x:auto'});
+  if (!S.products.length) { wrap.appendChild(h('div', {class:'empty', text:t('nothing')})); main.appendChild(wrap); return; }
+  const showCost = !is('BUYER'), showSell = !is('SELLER');
+  const tb = h('table', {}, h('tr', {}, [t('id'), t('name'), t('seller'), t('type'), t('validFrom'), t('stock')].concat(showCost ? [t('cost')] : []).concat(showSell ? [t('sell')] : []).concat([t('status'), '']).map(x => h('th', {text:x}))));
+  S.products.forEach(p => {
+    const st = (S.productStatuses[p.Status] || {})[LANG] || p.Status;
+    const btns = h('div', {class:'row'});
+    if (p.Status === 'SUBMITTED' && is('POC','OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('approve'), onclick: () => productForm(p, 'APPROVE')}));
+    if (p.Status === 'APPROVED' && is('OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('loaded'), onclick: () => productForm(p, 'LOADED')}));
+    if (p.Status !== 'INACTIVE' && (is('POC','OPS','ADMIN') || (is('SELLER') && p.SellerID === S.user.entity))) {
+      btns.appendChild(h('button', {class:'small', text:t('updateStock'), onclick: () => productForm(p, 'STOCK')}));
+      btns.appendChild(h('button', {class:'small danger', text:t('inactive'), onclick: () => productForm(p, 'INACTIVE')}));
+    }
+    tb.appendChild(h('tr', {}, [h('td', {text:p.ProductID}), h('td', {}, [h('div', {text:p.name}), h('div', {class:'muted', style:'font-size:12px', text:p.desc || ''})]),
+      h('td', {text:ent(p.SellerID)}), h('td', {text:typeName(p.ProductType)}), h('td', {text: d10(p.ValidFrom) + (p.ValidTo ? ' → ' + d10(p.ValidTo) : '')}),
+      h('td', {class:'num', text:p.Stock}),
+      showCost ? h('td', {class:'num', text: p.UnitCost === undefined ? '—' : (p.Currency||'') + ' ' + money(p.UnitCost)}) : null,
+      showSell ? h('td', {class:'num', text: p.UnitPrice === undefined || p.UnitPrice === '' ? '—' : (p.Currency||'') + ' ' + money(p.UnitPrice)}) : null,
+      h('td', {text: st}), h('td', {}, btns)]));
+  });
+  wrap.appendChild(tb); main.appendChild(wrap);
+}
+
+function productForm(p, action){
+  const f = h('div', {class:'grid'});
+  if (action === 'APPROVE') { f.appendChild(field('setPrice', inp('unitPrice', 'number'))); f.appendChild(field('exclusiveTo', inp('exclusiveTo', 'text', p.ExclusiveTo))); }
+  if (action === 'LOADED') f.appendChild(field('ttmRef', inp('ttmRef')));
+  if (action === 'STOCK') f.appendChild(field('stock', inp('stock', 'number', p.Stock)));
+  if (action === 'INACTIVE') f.appendChild(h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'reason'})]));
+  modal(p.ProductID + ' · ' + p.name, f, [h('button', {text:t('cancel'), onclick: closeModal}), h('button', {class:'primary', text:t('save'), onclick: async () => {
+    try { await run('api_productAction', p.ProductID, action, formData(f)); closeModal(); } catch (e) {}
+  }})]);
+}
+
+/* -------------------------------------------------------------- queue -- */
+const QFIELDS = [['Company','Company'],['BookingRef','Booking Ref'],['BookingDate','Booking Date'],['DueDate','Due Date'],['EventStart','Event Start'],['EventEnd','Event End'],['AccCode','Acc Code'],['ItemDescription','Item Description'],['UnitPrice','Unit Price'],['Qty','Qty'],['SellerCompany','Seller Company'],['Currency','Currency'],['PaymentTerms','Payment Terms'],['PaymentMethod','Payment Method'],['VendorInvoiceNo','Vendor Invoice No.'],['UnitCost','Unit Cost']];
+function viewQueue(main){
+  main.appendChild(h('div', {class:'card'}, h('div', {text: t('queueIntro')})));
+  if (!S.queue.length) { main.appendChild(h('div', {class:'card empty', text:t('nothing')})); return; }
+  S.queue.forEach(q => {
+    const card = h('div', {class:'card'}, [h('div', {class:'row', style:'margin-bottom:6px'}, [h('strong', {text: q.TxnID}), h('span', {class:'muted', text: 'Amount ' + q.Currency + ' ' + money(q.Amount)}), q.Attachment ? h('a', {href:q.Attachment, target:'_blank', rel:'noopener', text:t('attachment')}) : null])]);
+    QFIELDS.forEach(([k, label]) => {
+      const val = q[k] === undefined || q[k] === null ? '' : String(q[k]);
+      card.appendChild(h('div', {class:'qfield'}, [h('label', {text: label}), h('div', {class:'val', text: val || '—'}), h('button', {class:'small', text: t('copy'), onclick: e => { copyText(val); e.target.textContent = t('copied'); }})]));
+    });
+    const tx = S.txns.find(x => x.TxnID === q.TxnID);
+    card.appendChild(h('div', {class:'row', style:'justify-content:flex-end;margin-top:10px'}, h('button', {class:'primary', text: t('markIssued'), onclick: () => tx && actionForm(tx, 'PROFORMA_ISSUED')})));
+    main.appendChild(card);
+  });
+}
+function copyText(v){
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(v).catch(() => fallbackCopy(v)); } else fallbackCopy(v);
+}
+function fallbackCopy(v){ const ta = h('textarea', {}); ta.value = v; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+
+/* ------------------------------------------------------------ finance -- */
+function viewFinance(main){
+  const k = S.kpi;
+  if (k) {
+    const pct = Math.min(100, Number(k.pct) || 0);
+    main.appendChild(h('div', {class:'kpis', style:'margin-bottom:14px'}, [
+      h('div', {class:'kpi'}, [h('div', {class:'l', text: t('revenue') + ' ' + k.year + ' (SGD)'}), h('div', {class:'v', text: money(k.revenue)}), h('div', {class:'bar'}, h('i', {style:'width:' + pct + '%'}))]),
+      h('div', {class:'kpi'}, [h('div', {class:'l', text: t('target') + ' (SGD)'}), h('div', {class:'v', text: money(k.target)})]),
+      h('div', {class:'kpi'}, [h('div', {class:'l', text: t('achieved')}), h('div', {class:'v', text: k.pct + '%'})]),
+      h('div', {class:'kpi'}, [h('div', {class:'l', text: t('related')}), h('div', {class:'v', text: k.relatedShare + '%'})]),
+      h('div', {class:'kpi'}, [h('div', {class:'l', text: t('pipeline') + ' (SGD)'}), h('div', {class:'v', text: money(k.pipeline)})])
+    ]));
+  }
+  const list = (title, rows, amtKey) => {
+    const c = h('div', {class:'card', style:'padding:0;overflow-x:auto'}, h('div', {style:'padding:12px 14px;font-weight:600', text: title + ' (' + rows.length + ')'}));
+    if (!rows.length) { c.appendChild(h('div', {class:'empty', text:t('nothing')})); return c; }
+    const tb = h('table', {}, h('tr', {}, [t('id'), t('ref'), t('buyer'), t('seller'), 'Due', 'SGD'].map(x => h('th', {text:x}))));
+    rows.forEach(x => tb.appendChild(h('tr', {class:'click', onclick: () => openTxn(x.TxnID)}, [h('td', {text:x.TxnID}), h('td', {text:x.BookingRef}), h('td', {text:ent(x.TTMBuyer)}), h('td', {text:ent(x.Seller)}), h('td', {text:d10(x.DueDate)}), h('td', {class:'num', text: money(x[amtKey])})])));
+    c.appendChild(tb); return c;
+  };
+  main.appendChild(list(t('toCollect'), S.txns.filter(x => x.Status === 'PROFORMA_ISSUED'), 'SellSGD'));
+  main.appendChild(list(t('toPay'), S.txns.filter(x => x.Status === 'BUYER_PAID'), 'CostSGD'));
+  const ex = h('div', {class:'card', style:'padding:0;overflow-x:auto'}, h('div', {style:'padding:12px 14px;font-weight:600', text: t('exceptions') + ' (' + S.exceptions.length + ')'}));
+  if (!S.exceptions.length) ex.appendChild(h('div', {class:'empty', text:t('nothing')}));
+  else {
+    const tb = h('table', {}, h('tr', {}, [t('id'), t('flow'), t('rule'), t('detail'), t('owner'), t('since')].map(x => h('th', {text:x}))));
+    S.exceptions.forEach(e => tb.appendChild(h('tr', {class:'click', onclick: () => openTxn(e.TxnID)}, [e.TxnID, e.FlowID, e.Rule, e.Detail, e.Owner, e.Since].map(c => h('td', {text:c})))));
+    ex.appendChild(tb);
+  }
+  main.appendChild(ex);
+}
+
+/* --------------------------------------------------------------- help -- */
+function viewHelp(main){
+  const en = [
+    ['How a transaction moves', 'Buyer submits → seller confirms → buyer confirms (non-cancellable) → Operations keys the Proforma in TTM → Finance records buyer payment → Finance pays the supplier → closed.'],
+    ['Language', 'Write in Chinese or English. Messages and descriptions are translated automatically; the original is always kept.'],
+    ['Sellers without access', 'If a seller cannot open this page, the point of contact confirms on their behalf and notes how the seller confirmed (WeChat, email).'],
+    ['Money rule', 'TTM pays a supplier only after the buyer has paid. Any exception needs Finance and a reason, and is logged.'],
+    ['Personal data', 'Record only business information. Use the PNR or order number; do not enter passport, ID or traveller contact details.'],
+    ['Signing in', 'Sign in with the Google account the TTM team registered for you. Sign out of Google on shared computers.']
+  ];
+  const zh = [
+    ['交易流程', '买方提交 → 供应商确认 → 买方确认（不可取消）→ 运营在 TTM 开形式发票 → 财务记录买方付款 → 财务付款给供应商 → 结案。'],
+    ['语言', '可用中文或英文填写。留言和说明会自动翻译，原文始终保留。'],
+    ['无法打开页面的供应商', '如供应商无法打开此页面，由对接人代为确认，并注明供应商的确认方式（微信、邮件）。'],
+    ['付款规则', 'TTM 只在买方付款后才付款给供应商。如需例外，须由财务批准并注明原因，系统会记录。'],
+    ['个人资料', '只记录业务信息。请使用 PNR 或订单号，不要填写护照、身份证或旅客联系方式。'],
+    ['登录', '请使用 TTM 团队为您登记的 Google 账号登录。在公用电脑上用完请退出 Google 账号。']
+  ];
+  (LANG === 'zh' ? zh : en).forEach(([a, b]) => main.appendChild(h('div', {class:'card'}, [h('strong', {text:a}), h('div', {style:'margin-top:6px', text:b})])));
+}
+
+boot();
+</script>
+</body>
+</html>
