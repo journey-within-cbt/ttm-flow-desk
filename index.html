@@ -102,6 +102,9 @@ const T = {
     seller:'Seller', buyer:'TTM buyer', endCustomer:'End customer', type:'Type', name:'Product name', validFrom:'Valid from', validTo:'Valid to',
     stock:'Stock', exclusiveTo:'Exclusive to (entity IDs)', approve:'Approve', setPrice:'Selling price to buyer', loaded:'Mark loaded on TTM',
     ttmRef:'TTM product reference', inactive:'Make inactive', updateStock:'Update stock', addProduct:'Submit a product',
+    priceBtn:'Set selling price', findProduct:'Search name, city, ID', allSources:'All sources', allCountries:'All countries', allStatuses:'All statuses',
+    shown:'shown', source:'Source', location:'Country / city', fromRate:'from', rateFlag:'Rate check', inventoryId:'Inventory ID',
+    catalogueNote:'Price and seller come from the catalogue. Staff may type the actual price or cost for this booking; a blank field takes the catalogue figure. Do not enter passport or ID numbers.',
     copy:'Copy', copied:'Copied', markIssued:'Mark Proforma issued', queueIntro:'Key each line into TTM > Proforma Invoices, in this order. Then record the Proforma and INV numbers here.',
     revenue:'Revenue counted', target:'Target', achieved:'Achieved', related:'Related-party share', pipeline:'Pipeline not invoiced',
     exceptions:'Exceptions', toCollect:'To collect from buyers', toPay:'To pay suppliers', rule:'Rule', detail:'Detail', owner:'Owner', since:'Since',
@@ -123,6 +126,9 @@ const T = {
     seller:'供应商', buyer:'TTM 买方', endCustomer:'最终客户', type:'类别', name:'产品名称', validFrom:'有效期自', validTo:'有效期至',
     stock:'库存', exclusiveTo:'独家开放给（实体编号）', approve:'批准', setPrice:'给买方的售价', loaded:'标记已上架 TTM',
     ttmRef:'TTM 产品编号', inactive:'下架', updateStock:'更新库存', addProduct:'提交新产品',
+    priceBtn:'设置售价', findProduct:'搜索名称、城市、编号', allSources:'全部来源', allCountries:'全部国家', allStatuses:'全部状态',
+    shown:'项', source:'来源', location:'国家 / 城市', fromRate:'起', rateFlag:'价格核对', inventoryId:'库存编号',
+    catalogueNote:'价格与供应商从产品目录带入。内部同事可填写本单实际售价或成本，留空则按目录。请勿填写护照或身份证号码。',
     copy:'复制', copied:'已复制', markIssued:'记录已开形式发票', queueIntro:'按此顺序录入 TTM 形式发票模块，然后在此记录形式发票号和发票号。',
     revenue:'已计收入', target:'目标', achieved:'完成度', related:'关联方占比', pipeline:'未开票金额',
     exceptions:'异常事项', toCollect:'待向买方收款', toPay:'待付供应商', rule:'规则', detail:'详情', owner:'负责', since:'起始',
@@ -466,7 +472,7 @@ function payAheadForm(x){
 /* ---------------------------------------------------------- new order -- */
 function viewNew(main){
   const avail = S.products.filter(p => p.Status === 'APPROVED' || p.Status === 'LOADED');
-  const prodSel = h('select', {name:'productId'}, [h('option', {value:'', text:t('none')})].concat(avail.map(p => h('option', {value:p.ProductID, text: p.name + ' · ' + ent(p.SellerID) + (p.UnitPrice !== undefined ? ' · ' + (p.Currency||'') + ' ' + money(p.UnitPrice) : '')}))));
+  const prodSel = h('select', {name:'productId'}, [h('option', {value:'', text:t('none')})].concat(avail.map(p => h('option', {value:p.ProductID, text: p.name + ' · ' + ent(p.SellerID) + (Number(p.UnitPrice) > 0 ? ' · ' + (p.Currency||'') + ' ' + money(p.UnitPrice) : '')}))));
   const flowSel = h('select', {name:'flowId'}, [h('option', {value:'', text:t('none')})].concat(S.flows.map(fl => h('option', {value:fl.id, text: fl.id + ' · ' + ent(fl.buyer) + ' ← ' + ent(fl.seller) + ' · ' + typeName(fl.type)}))));
   const internal = !is('BUYER');
   const f = h('div', {class:'grid'}, [
@@ -480,7 +486,7 @@ function viewNew(main){
     h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('desc')}), h('textarea', {name:'description'})])
   ]);
   main.appendChild(h('div', {class:'card'}, [h('h2', {style:'font-size:16px;margin:0 0 10px', text:t('neworder')}), f,
-    h('div', {class:'note', text: LANG==='zh' ? '选择产品时，价格与供应商自动带入。请勿填写护照或身份证号码。' : 'When a product is chosen, price and seller come from the catalogue. Do not enter passport or ID numbers.'}),
+    h('div', {class:'note', text: is('BUYER') ? (LANG==='zh' ? '选择产品时，价格与供应商自动带入。请勿填写护照或身份证号码。' : 'When a product is chosen, price and seller come from the catalogue. Do not enter passport or ID numbers.') : t('catalogueNote')}),
     h('div', {class:'row', style:'justify-content:flex-end;margin-top:10px'}, h('button', {class:'primary', text:t('submit'), onclick: async () => {
       try { await run('api_createTxn', formData(f)); TAB = 'orders'; render(); } catch (e) {}
     }}))]));
@@ -505,29 +511,55 @@ function viewProducts(main){
   const wrap = h('div', {class:'card', style:'padding:0;overflow-x:auto'});
   if (!S.products.length) { wrap.appendChild(h('div', {class:'empty', text:t('nothing')})); main.appendChild(wrap); return; }
   const showCost = !is('BUYER'), showSell = !is('SELLER');
-  const tb = h('table', {}, h('tr', {}, [t('id'), t('name'), t('seller'), t('type'), t('validFrom'), t('stock')].concat(showCost ? [t('cost')] : []).concat(showSell ? [t('sell')] : []).concat([t('status'), '']).map(x => h('th', {text:x}))));
-  S.products.forEach(p => {
-    const st = (S.productStatuses[p.Status] || {})[LANG] || p.Status;
-    const btns = h('div', {class:'row'});
-    if (p.Status === 'SUBMITTED' && is('POC','OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('approve'), onclick: () => productForm(p, 'APPROVE')}));
-    if (p.Status === 'APPROVED' && is('OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('loaded'), onclick: () => productForm(p, 'LOADED')}));
-    if (p.Status !== 'INACTIVE' && (is('POC','OPS','ADMIN') || (is('SELLER') && p.SellerID === S.user.entity))) {
-      btns.appendChild(h('button', {class:'small', text:t('updateStock'), onclick: () => productForm(p, 'STOCK')}));
-      btns.appendChild(h('button', {class:'small danger', text:t('inactive'), onclick: () => productForm(p, 'INACTIVE')}));
-    }
-    tb.appendChild(h('tr', {}, [h('td', {text:p.ProductID}), h('td', {}, [h('div', {text:p.name}), h('div', {class:'muted', style:'font-size:12px', text:p.desc || ''})]),
-      h('td', {text:ent(p.SellerID)}), h('td', {text:typeName(p.ProductType)}), h('td', {text: d10(p.ValidFrom) + (p.ValidTo ? ' → ' + d10(p.ValidTo) : '')}),
-      h('td', {class:'num', text:p.Stock}),
-      showCost ? h('td', {class:'num', text: p.UnitCost === undefined ? '—' : (p.Currency||'') + ' ' + money(p.UnitCost)}) : null,
-      showSell ? h('td', {class:'num', text: p.UnitPrice === undefined || p.UnitPrice === '' ? '—' : (p.Currency||'') + ' ' + money(p.UnitPrice)}) : null,
-      h('td', {text: st}), h('td', {}, btns)]));
-  });
+  const uniq = k => Array.from(new Set(S.products.map(p => p[k]).filter(Boolean))).sort();
+  const pick = (all, vals, lbl) => h('select', {}, [h('option', {value:'', text:all})].concat(vals.map(v => h('option', {value:v, text: lbl ? lbl(v) : v}))));
+  const q = h('input', {type:'search', placeholder:t('findProduct'), style:'min-width:200px'});
+  const srcSel = showCost && uniq('Source').length ? pick(t('allSources'), uniq('Source')) : null;
+  const ctySel = uniq('Country').length > 1 ? pick(t('allCountries'), uniq('Country')) : null;
+  const stSel = pick(t('allStatuses'), Object.keys(S.productStatuses), v => S.productStatuses[v][LANG]);
+  const count = h('span', {class:'muted'});
+  main.appendChild(h('div', {class:'card row', style:'gap:8px;flex-wrap:wrap'}, [q, srcSel, ctySel, stSel, count]));
+  const tb = h('table', {});
+  const draw = () => {
+    const needle = q.value.trim().toLowerCase();
+    const list = S.products.filter(p => (!srcSel || !srcSel.value || p.Source === srcSel.value) && (!ctySel || !ctySel.value || p.Country === ctySel.value) &&
+      (!stSel.value || p.Status === stSel.value) &&
+      (!needle || [p.ProductID, p.InventoryID, p.name, p.NameEN, p.NameZH, p.City, p.Country, ent(p.SellerID)].join(' ').toLowerCase().indexOf(needle) >= 0));
+    count.textContent = list.length + ' / ' + S.products.length + ' ' + t('shown');
+    tb.innerHTML = '';
+    tb.appendChild(h('tr', {}, [t('id'), t('name'), t('seller'), t('location'), t('validFrom'), t('stock')].concat(showCost ? [t('cost')] : []).concat(showSell ? [t('sell')] : []).concat([t('status'), '']).map(x => h('th', {text:x}))));
+    list.slice(0, 300).forEach(p => {
+      const st = (S.productStatuses[p.Status] || {})[LANG] || p.Status;
+      const btns = h('div', {class:'row'});
+      if (p.Status === 'SUBMITTED' && is('POC','OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('approve'), onclick: () => productForm(p, 'APPROVE')}));
+      if (p.Status === 'APPROVED' && is('OPS','ADMIN')) btns.appendChild(h('button', {class:'small primary', text:t('loaded'), onclick: () => productForm(p, 'LOADED')}));
+      if ((p.Status === 'APPROVED' || p.Status === 'LOADED') && is('POC','OPS','ADMIN')) btns.appendChild(h('button', {class:'small', text:t('priceBtn'), onclick: () => productForm(p, 'PRICE')}));
+      if (p.Status !== 'INACTIVE' && (is('POC','OPS','ADMIN') || (is('SELLER') && p.SellerID === S.user.entity))) {
+        btns.appendChild(h('button', {class:'small', text:t('updateStock'), onclick: () => productForm(p, 'STOCK')}));
+        btns.appendChild(h('button', {class:'small danger', text:t('inactive'), onclick: () => productForm(p, 'INACTIVE')}));
+      }
+      const sub = [typeName(p.ProductType), p.InventoryType && p.InventoryType !== typeName(p.ProductType) ? p.InventoryType : '', p.InventoryID && p.InventoryID !== p.ProductID ? p.InventoryID : '',
+        showCost && p.Source ? t('source') + ': ' + p.Source : ''].filter(Boolean).join(' · ');
+      tb.appendChild(h('tr', {}, [h('td', {}, [h('div', {text:p.ProductID}), p.TTMProductRef ? h('div', {class:'muted', style:'font-size:12px', text:'TTM ' + p.TTMProductRef}) : null]),
+        h('td', {}, [h('div', {text:p.name}), h('div', {class:'muted', style:'font-size:12px', text:sub}), p.desc ? h('div', {class:'muted', style:'font-size:12px', text:p.desc}) : null]),
+        h('td', {text:ent(p.SellerID)}), h('td', {text:[p.Country, p.City].filter(Boolean).join(' · ')}),
+        h('td', {text: d10(p.ValidFrom) + (p.ValidTo ? ' → ' + d10(p.ValidTo) : '')}),
+        h('td', {class:'num', text:p.Stock}),
+        showCost ? h('td', {class:'num'}, [h('div', {text: p.UnitCost === undefined || p.UnitCost === '' ? '—' : (p.RateUnit ? t('fromRate') + ' ' : '') + (p.Currency||'') + ' ' + money(p.UnitCost)}),
+          p.RateUnit ? h('div', {class:'muted', style:'font-size:12px', text:p.RateUnit}) : null,
+          p.RateFlag && p.RateFlag !== 'OK' ? h('div', {class:'muted', style:'font-size:12px', text:t('rateFlag') + ': ' + p.RateFlag}) : null]) : null,
+        showSell ? h('td', {class:'num', text: !(Number(p.UnitPrice) > 0) ? '—' : (p.Currency||'') + ' ' + money(p.UnitPrice)}) : null,
+        h('td', {text: st}), h('td', {}, btns)]));
+    });
+  };
+  [q, srcSel, ctySel, stSel].forEach(el => el && el.addEventListener('input', draw));
+  draw();
   wrap.appendChild(tb); main.appendChild(wrap);
 }
 
 function productForm(p, action){
   const f = h('div', {class:'grid'});
-  if (action === 'APPROVE') { f.appendChild(field('setPrice', inp('unitPrice', 'number'))); f.appendChild(field('exclusiveTo', inp('exclusiveTo', 'text', p.ExclusiveTo))); }
+  if (action === 'APPROVE' || action === 'PRICE') { f.appendChild(field('setPrice', inp('unitPrice', 'number', action === 'PRICE' && Number(p.UnitPrice) > 0 ? p.UnitPrice : undefined))); f.appendChild(field('exclusiveTo', inp('exclusiveTo', 'text', p.ExclusiveTo))); }
   if (action === 'LOADED') f.appendChild(field('ttmRef', inp('ttmRef')));
   if (action === 'STOCK') f.appendChild(field('stock', inp('stock', 'number', p.Stock)));
   if (action === 'INACTIVE') f.appendChild(h('div', {style:'grid-column:1/-1'}, [h('label', {text:t('reason')}), h('textarea', {name:'reason'})]));
